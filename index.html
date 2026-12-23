@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AiGodPrompts is a Chrome extension that turns rough requests into structured prompts for Claude, Grok, and ChatGPT.">
+  <title>AiGodPrompts — Prompt enhancement for Claude, Grok, and ChatGPT</title>
+  <style>
+    :root {
+      --bg: #0f0d1a;
+      --bg2: #17132b;
+      --bg3: #1e1833;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #a78bfa;
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --text: rgba(255, 255, 255, 0.88);
+      --text2: rgba(255, 255, 255, 0.62);
+      --text3: rgba(255, 255, 255, 0.38);
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    a { color: var(--accent); }
+
+    a:hover { color: #c4b5fd; }
+
+    .skip {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      background: var(--accent);
+      color: #120c24;
+      padding: 8px 12px;
+      border-radius: 8px;
+      z-index: 20;
+    }
+
+    .skip:focus { left: 12px; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header.site {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(15, 13, 26, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #2a1d55, #1a1040);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      font-size: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary,
+    .nav-links a.btn-primary,
+    .nav-links a.btn-primary:hover {
+      background: linear-gradient(90deg, #c4b5fd, #a78bfa);
+      color: #160f2c;
+    }
+
+    .btn-primary:hover { color: #160f2c; filter: brightness(1.05); }
+
+    .btn-ghost {
+      color: var(--text);
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hero {
+      padding: 84px 0 64px;
+      background:
+        radial-gradient(circle at top, rgba(124, 58, 237, 0.28), transparent 42%),
+        linear-gradient(180deg, #1a1040 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 62px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      max-width: 14ch;
+      margin-bottom: 18px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #c4b5fd, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lede {
+      max-width: 62ch;
+      color: var(--text2);
+      font-size: 18px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hero-meta {
+      color: var(--text3);
+      font-size: 14px;
+    }
+
+    section { padding: 72px 0; }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 36px);
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .section-copy {
+      color: var(--text2);
+      max-width: 64ch;
+      margin-bottom: 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .card p { color: var(--text2); font-size: 15px; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      counter-reset: step;
+    }
+
+    .step {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .step h3 { font-size: 16px; margin-bottom: 8px; }
+    .step p { color: var(--text2); font-size: 15px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .panel ul {
+      margin: 16px 0 0 18px;
+      color: var(--text2);
+    }
+
+    .panel li { margin-bottom: 8px; }
+
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+
+    .note h3 { margin-bottom: 8px; }
+    .note p { color: var(--text2); }
+
+    .legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    footer.site {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text3);
+      font-size: 14px;
+    }
+
+    footer.site p + p { margin-top: 8px; }
+
+    footer.site a { color: var(--text2); }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid, .steps, .split { grid-template-columns: 1fr; }
+      .nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        min-height: 0;
+      }
+      .nav-links { gap: 10px; }
+      .nav-links a[href^="#"],
+      .nav-links a[href="privacy.html"],
+      .nav-links a[href="terms.html"] { display: none; }
+      .btn { padding: 9px 14px; }
+      h1 { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        AiGodPrompts
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#plans">Plans</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/nhfipcbbpfaacbfkggdmlbpbdpjcogce">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Chrome extension</p>
+        <h1>Better prompts for <span>Claude, Grok, and ChatGPT</span></h1>
+        <p class="lede">AiGodPrompts turns a rough request into a clear, structured prompt. Use specialist modes, keep a personal library, and enhance text on the AI sites you already use.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/nhfipcbbpfaacbfkggdmlbpbdpjcogce">Get AiGodPrompts</a>
+          <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+        </div>
+        <p class="hero-meta">Works with Claude, Grok, ChatGPT, and other pages with a text field. No account is required to start.</p>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>Built for everyday prompting</h2>
+        <p class="section-copy">Enhance a prompt in the popup, from a floating button on supported AI sites, or with Ctrl+Shift+E (Cmd+Shift+E on a Mac).</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Eight enhancement modes</h3>
+            <p>Quick Optimize, Coding Master, Marketing Viral, Academic Pro, Creative Genius, SEO Beast, Business Analyst, and Iterate/Refine.</p>
+          </article>
+          <article class="card">
+            <h3>Before and after view</h3>
+            <p>Compare the original and enhanced prompt, then paste the result into the chat box in one click.</p>
+          </article>
+          <article class="card">
+            <h3>Personal library</h3>
+            <p>Save, tag, search, and reuse your own prompt templates whenever you need them.</p>
+          </article>
+          <article class="card">
+            <h3>Enhancement history</h3>
+            <p>Review recent prompts and reuse a previous enhancement without starting from scratch.</p>
+          </article>
+          <article class="card">
+            <h3>Optional AI providers</h3>
+            <p>Bring your own API key for OpenAI, Anthropic, Gemini, or Grok. Keys stay on your device and are sent only to the provider you choose.</p>
+          </article>
+          <article class="card">
+            <h3>Works offline</h3>
+            <p>A built-in rule-based engine uses CO-STAR style templates, so you can enhance prompts without an API key.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="section-copy">Install the extension, open an AI chat, and turn a rough idea into a prompt with a role, requirements, and a clear output format.</p>
+        <div class="steps">
+          <article class="step">
+            <h3>Install</h3>
+            <p>Add AiGodPrompts from the Chrome Web Store. The toolbar icon appears in Chrome.</p>
+          </article>
+          <article class="step">
+            <h3>Open a chat</h3>
+            <p>Go to Claude, Grok, ChatGPT, or another supported page and start writing as usual.</p>
+          </article>
+          <article class="step">
+            <h3>Enhance</h3>
+            <p>Type a rough prompt, choose a mode, and click Enhance. You can also use the floating button or the keyboard shortcut.</p>
+          </article>
+          <article class="step">
+            <h3>Paste</h3>
+            <p>Review the before and after comparison, then paste the enhanced prompt into the chat.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans">
+      <div class="wrap">
+        <h2>Free to start, with optional Pro plans</h2>
+        <p class="section-copy">Paid checkouts are handled by ExtensionPay and Stripe. The price, currency, and billing frequency are shown on the checkout screen before you pay.</p>
+        <div class="split">
+          <article class="panel">
+            <h3>Free</h3>
+            <p class="section-copy" style="margin-bottom:0;">Start enhancing without creating an account.</p>
+            <ul>
+              <li>Daily enhancements</li>
+              <li>Core enhancement modes</li>
+              <li>A starter set of saved templates</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Pro</h3>
+            <p class="section-copy" style="margin-bottom:0;">Available as a monthly, yearly, or lifetime plan.</p>
+            <ul>
+              <li>Unlimited enhancements</li>
+              <li>All eight modes</li>
+              <li>Full library and history</li>
+              <li>AI-powered enhancement with your own API key</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="wrap split">
+        <article class="panel">
+          <h2>Privacy first</h2>
+          <p class="section-copy" style="margin-bottom:0;">AiGodPrompts does not collect personal data, run analytics, or require an account. Settings, history, and templates stay in Chrome’s local storage on your device. If you add an API key, prompt text is sent only to the AI provider you choose.</p>
+        </article>
+        <article class="note" id="manage-subscription">
+          <h3>Manage / Cancel Subscription</h3>
+          <p>To manage or cancel a paid plan, use the subscription link in your ExtensionPay / Stripe receipt email, or open AiGodPrompts in Chrome and use the in-extension subscription link (Manage Subscription or Manage Account). Cancellation details are also set out in the Terms of Service.</p>
+          <div class="legal-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service &amp; Cancellation</a>
+            <a href="mailto:support@promptforge.app">support@promptforge.app</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Legal">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service &amp; Cancellation</a>
+        <a href="https://chromewebstore.google.com/detail/nhfipcbbpfaacbfkggdmlbpbdpjcogce">Chrome Web Store</a>
+        <a href="mailto:support@promptforge.app">Contact</a>
+      </nav>
+      <p>© 2026 AiGodPrompts. Contact: <a href="mailto:support@promptforge.app">support@promptforge.app</a></p>
+      <p>CABLINGGOD LTD (Cabling Gods Limited), Company No. 17291267. Registered office: 200 Cumberland Road, London E13 8LT, United Kingdom.</p>
+    </div>
+  </footer>
+</body>
+</html>
