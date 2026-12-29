@@ -21,14 +21,14 @@
 
 | Plan | Price | Features |
 |------|-------|----------|
-| Free | $0 | 15 enhancements/day, 3 modes, 5 saved templates |
-| Pro Monthly | $5.99/mo | Unlimited, all 8 modes, full library + history |
-| Pro Annual | $49/yr | Everything in Pro + best value |
+| Basic | $0 | 15 enhancements/day, 3 modes, 5 saved templates |
+| Premium Monthly | $5.99/mo | Unlimited, all 8 modes, full library + history |
+| Premium Annual | $49/yr | Everything in Premium + best value |
 | Lifetime | $79 | Everything, forever |
 
 Payments handled by [ExtensionPay](https://extensionpay.com).
 
-**Demo unlock:** Enter any license key starting with `PRO-` in Settings to unlock Pro features for testing.
+**Demo unlock:** Enter any license key starting with `PRO-` in Settings to unlock Premium features for testing.
 
 ---
 
@@ -58,7 +58,7 @@ To go live:
 3. Replace the `UPGRADE_URLS` object in `popup.js` and `options.js` with your real Stripe URLs
 4. Optionally implement webhook → license key delivery, or keep ExtensionPay as the sole payment layer (recommended — ExtPay handles Stripe integration automatically)
 
-ExtensionPay is already fully wired up. Once you publish to the Chrome Web Store and configure the slug `aigodprompts--free-ai-prompt-enhancer` on extensionpay.com, paid users will unlock Pro automatically.
+ExtensionPay is already fully wired up. Once you publish to the Chrome Web Store and configure the slug `aigodprompts--free-ai-prompt-enhancer` on extensionpay.com, paid users will unlock Premium automatically.
 
 ---
 
